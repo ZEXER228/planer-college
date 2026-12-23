@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241a39">
+  <meta name="description" content="Планер учебных и личных задач">
+  <title>Планер</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="startup" class="startup">
+    <span class="brand-mark" aria-hidden="true">✓</span>
+    <h1>Планер</h1>
+    <p id="startup-message" role="status">Проверяем сессию…</p>
+    <button id="startup-retry" class="button primary" type="button" hidden>Повторить</button>
+  </main>
+
+  <main id="auth-view" class="auth-layout" hidden>
+    <section class="auth-banner" aria-label="О Планере">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span><span>Планер</span></div>
+      <div class="auth-intro">
+        <h2>Учёба и дела<br>в одном месте</h2>
+        <p>Записывайте задачи, распределяйте их по категориям и следите за сроками.</p>
+        <div class="auth-art" aria-hidden="true">
+          <div class="art-card"><span class="art-check">✓</span><span><b>Подготовить презентацию</b><small>Учёба</small></span></div>
+          <div class="art-card"><span class="art-check pending">◷</span><span><b>Отправить отчёт</b><small>Практика</small></span></div>
+          <div class="art-card"><span class="art-check outline"></span><span><b>Спланировать неделю</b><small>Личное</small></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="auth-content" aria-labelledby="auth-title">
+      <div class="auth-box">
+        <div class="auth-brand brand"><span class="brand-mark" aria-hidden="true">✓</span><span>Планер</span></div>
+        <h1 id="auth-title">Вход</h1>
+        <p id="auth-caption" class="muted">Войдите, чтобы открыть свой список задач.</p>
+        <form id="auth-form" class="form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" aria-describedby="email-error" required>
+          <span id="email-error" class="field-error" data-error="email" hidden></span>
+          <label for="password">Пароль</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" aria-describedby="password-error" required>
+          <span id="password-error" class="field-error" data-error="password" hidden></span>
+          <p class="form-error" role="alert" hidden></p>
+          <button id="auth-submit" class="button primary" type="submit">Войти</button>
+        </form>
+        <p class="auth-switch"><span id="auth-question">Нет аккаунта?</span> <button id="auth-toggle" class="text-button" type="button">Зарегистрироваться</button></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span><span>Планер</span></div>
+      <nav class="navigation" aria-label="Разделы">
+        <a id="tasks-link" href="/" aria-current="page"><span aria-hidden="true">▤</span> Задачи</a>
+        <a id="categories-link" href="/?view=categories" hidden><span aria-hidden="true">▦</span> Категории</a>
+      </nav>
+      <div class="account">
+        <div id="account-avatar" class="avatar" aria-hidden="true"></div>
+        <div class="account-info"><strong id="account-email"></strong><small id="account-role"></small></div>
+        <button id="logout" class="logout" type="button">Выйти</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><span>Рабочее пространство</span><span id="section-name">Задачи</span></header>
+      <div class="content">
+        <section id="tasks-view" aria-labelledby="task-heading">
+          <header class="hero">
+            <div class="hero-copy"><h1 id="task-heading">Мои задачи</h1><p id="task-subtitle">Планируйте дела и следите за сроками.</p></div>
+            <button id="add-task" class="button primary hero-button" type="button"><span aria-hidden="true">+</span> Новая задача</button>
+          </header>
+          <div class="summary" aria-label="Задачи по статусам">
+            <button class="summary-card" data-status="todo" type="button" aria-pressed="false"><span class="metric-icon todo" aria-hidden="true">○</span><span class="metric-text"><span>К выполнению</span><strong id="count-todo">—</strong></span></button>
+            <button class="summary-card" data-status="doing" type="button" aria-pressed="false"><span class="metric-icon doing" aria-hidden="true">◷</span><span class="metric-text"><span>В работе</span><strong id="count-doing">—</strong></span></button>
+            <button class="summary-card" data-status="done" type="button" aria-pressed="false"><span class="metric-icon done" aria-hidden="true">✓</span><span class="metric-text"><span>Готово</span><strong id="count-done">—</strong></span></button>
+          </div>
+          <section class="task-section" aria-labelledby="list-heading">
+            <div class="list-heading"><h2 id="list-heading">Список задач</h2><span id="result-count" class="result-count" role="status"></span></div>
+            <form id="filters" class="filters" role="search" aria-label="Фильтры задач">
+              <label class="search-field"><span class="search-icon" aria-hidden="true"></span><span class="visually-hidden">Название или описание</span><input id="search" name="q" type="search" placeholder="Найти задачу" maxlength="100"></label>
+              <label><span class="visually-hidden">Статус</span><select id="status-filter" name="status"><option value="">Все статусы</option><option value="todo">К выполнению</option><option value="doing">В работе</option><option value="done">Готово</option></select></label>
+              <label><span class="visually-hidden">Категория</span><select id="category-filter" name="categoryId"><option value="">Все категории</option></select></label>
+              <button id="reset-filters" class="button quiet" type="button" hidden>Сбросить</button>
+            </form>
+            <div id="task-state" class="list-state" role="status"></div>
+            <div id="task-list" class="task-grid" aria-labelledby="list-heading"></div>
+            <nav id="pagination" class="pagination" aria-label="Страницы задач" hidden>
+              <button id="previous-page" class="button quiet" type="button" aria-label="Предыдущая страница">←</button>
+              <span id="page-number" aria-live="polite"></span>
+              <button id="next-page" class="button quiet" type="button" aria-label="Следующая страница">→</button>
+            </nav>
+          </section>
+        </section>
+
+        <section id="categories-view" aria-labelledby="category-heading" hidden>
+          <header class="hero">
+            <div class="hero-copy"><h1 id="category-heading">Категории</h1><p>Управление справочником категорий для задач.</p></div>
+            <button id="add-category" class="button primary hero-button" type="button"><span aria-hidden="true">+</span> Новая категория</button>
+          </header>
+          <div id="category-state" class="list-state" role="status"></div>
+          <ul id="category-list" class="category-list"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-header"><h2 id="editor-title"></h2><button class="close-button" data-close type="button" aria-label="Закрыть">×</button></div>
+    <form id="editor-form" class="form" novalidate>
+      <div id="task-fields" class="form-fields">
+        <label for="task-title">Название</label>
+        <input id="task-title" name="title" maxlength="100" aria-describedby="task-title-error" required>
+        <span id="task-title-error" class="field-error" data-error="title" hidden></span>
+        <label for="task-description">Описание</label>
+        <textarea id="task-description" name="description" maxlength="500" rows="3" aria-describedby="task-description-error"></textarea>
+        <span id="task-description-error" class="field-error" data-error="description" hidden></span>
+        <div class="field-row">
+          <div class="form-fields"><label for="task-category">Категория</label><select id="task-category" name="categoryId" aria-describedby="task-category-error" required></select><span id="task-category-error" class="field-error" data-error="categoryId" hidden></span></div>
+          <div class="form-fields"><label for="task-status">Статус</label><select id="task-status" name="status" aria-describedby="task-status-error"><option value="todo">К выполнению</option><option value="doing">В работе</option><option value="done">Готово</option></select><span id="task-status-error" class="field-error" data-error="status" hidden></span></div>
+        </div>
+        <label for="task-due">Срок</label>
+        <input id="task-due" name="dueDate" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="task-due-error">
+        <span id="task-due-error" class="field-error" data-error="dueDate" hidden></span>
+      </div>
+      <div id="category-fields" class="form-fields" hidden>
+        <label for="category-name">Название категории</label>
+        <input id="category-name" name="name" maxlength="40" aria-describedby="category-name-error" required>
+        <span id="category-name-error" class="field-error" data-error="name" hidden></span>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" data-close type="button">Отмена</button><button class="button primary" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-text">
+    <div class="dialog-header"><h2 id="confirmation-title"></h2><button class="close-button" data-close type="button" aria-label="Закрыть">×</button></div>
+    <form id="delete-form" class="form">
+      <p id="confirmation-text" class="muted"></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" data-close type="button" autofocus>Отмена</button><button class="button danger" type="submit">Удалить</button></div>
+    </form>
+  </dialog>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <template id="task-template">
+    <article class="task-card">
+      <div class="card-labels"><span class="badge task-status"></span><span class="card-category"></span></div>
+      <h3></h3>
+      <p class="card-description" hidden></p>
+      <p class="card-owner" hidden></p>
+      <div class="card-footer"><span class="card-date"></span><button class="text-button task-edit" type="button">Изменить</button><button class="card-delete" type="button" title="Удалить задачу" aria-label="Удалить задачу">×</button></div>
+    </article>
+  </template>
+</body>
+</html>
