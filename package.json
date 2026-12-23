@@ -1,0 +1,12 @@
+{
+  "name": "planer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test",
+    "check": "node --check server/index.js && node --check server/app.js && node --check server/db.js && node --check server/auth.js && node --check public/app.js && node --check public/validation.js && node --check test/api.test.js"
+  }
+}
